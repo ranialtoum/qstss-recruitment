@@ -1,7 +1,7 @@
 // Candidate create / edit form (used from the list, the detail page and the interview page)
 import { db } from '../api.js';
 import { state, t, esc, enumOptions, titleOptions, options, modal, readForm, validate, toast, lockedSchool, visibleSchools,
-  vacancyBadge, num, labOptions, isLabTitle, ageOf } from '../core.js';
+  vacancyBadge, num, labOptions, isLabTitle, ageOf, sourceDetailField, wireSourceDetail } from '../core.js';
 import { UNIVERSITIES } from '../i18n.js';
 
 export const NATIONALITIES = ['Qatari', 'Jordanian', 'Palestinian', 'Egyptian', 'Syrian', 'Lebanese', 'Tunisian', 'Moroccan', 'Algerian',
@@ -39,7 +39,7 @@ export function candidateFields(c = {}, { compact = false } = {}) {
     <label id="specBox">${esc(t('specialization'))}<input name="specialization" list="spec-list" value="${esc(c.specialization || '')}"></label>
     <label id="labBox2" class="hidden">${esc(t('lab_or_spec'))}<select name="specialization" disabled>${labOptions(c.specialization || '')}</select></label>
     <label>${esc(t('cv_source'))}<select name="cv_source">${enumOptions('cv_source', c.cv_source)}</select></label>
-    <label>${esc(t('cv_source_detail'))}<input name="cv_source_detail" value="${esc(c.cv_source_detail || '')}"></label>
+    ${sourceDetailField('cv_source_detail', c.cv_source, c.cv_source_detail, t('cv_source_detail'))}
     ${compact ? '' : `
     <label>${esc(t('qualification'))}<input name="qualification" value="${esc(c.qualification || '')}"></label>
     <label>${esc(t('years_experience'))}<input name="years_experience" type="number" min="0" step="0.5" data-type="num" value="${c.years_experience ?? ''}"></label>
@@ -79,6 +79,7 @@ function qatarFields(c) {
 
 // live behaviour: children total, specialisation suggestions, vacancy info
 export function wireCandidateFields(root) {
+  wireSourceDetail(root, 'cv_source', 'cv_source_detail');   // fair dropdown when the source is a job fair
   const bd = root.querySelector('[name=birth_date]'), ageOut = root.querySelector('#ageOut');
   if (bd) bd.oninput = () => { ageOut.value = ageOf(bd.value) ?? ''; };
   const grad = root.querySelector('[name=qatar_graduate]'), uni = root.querySelector('[name=qatar_university]');
