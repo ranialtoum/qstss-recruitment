@@ -10,6 +10,7 @@ const ROUTES = {
   candidate:  { mod: './views/candidate.js',  perm: 'read' },
   interviews: { mod: './views/interviews.js', nav: 'nav_interviews', icon: '✎', perm: 'read' },
   interview:  { mod: './views/interview.js',  perm: 'read' },
+  fairs:      { mod: './views/fairs.js',      nav: 'nav_fairs',      icon: '⚑', perm: 'read' },
   reports:    { mod: './views/reports.js',    nav: 'nav_reports',    icon: '▥', perm: 'read' },
   users:      { mod: './views/users.js',      nav: 'nav_users',      icon: '⚇', perm: 'admin' },
   settings:   { mod: './views/settings.js',   nav: 'nav_settings',   icon: '⚙', perm: 'admin' },
