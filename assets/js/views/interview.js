@@ -1,7 +1,8 @@
 // Interview record: candidate + role-specific rubric + holistic score /100 with colour-coded rating
 import { db } from '../api.js';
 import { state, t, en, esc, today, options, enumOptions, titleOptions, can, role, nm, titleName, visibleSchools,
-  toast, fail, readForm, validate, ratingBadge, labOptions, isLabTitle, specLabel, panelOf, panelText, num } from '../core.js';
+  toast, fail, readForm, validate, ratingBadge, labOptions, isLabTitle, specLabel, panelOf, panelText, num,
+  sourceDetailField, wireSourceDetail, setSourceDetail } from '../core.js';
 import { ratingFor, RATING_BANDS } from '../i18n.js';
 import { candidateFields, wireCandidateFields, candidateValues, openCandidateForm } from './candidate_form.js';
 import { GENERAL, Q_TYPES, subjectSetFor, setMax } from '../questions.js';
@@ -52,7 +53,7 @@ export async function render(el, ctx) {
             <label class="span2">${esc(t('job_title'))} *<select name="job_title_id" data-type="int" required>${titleOptions(v.job_title_id)}</select></label>
             <label id="labBox" class="hidden">${esc(t('lab_or_spec'))} *<select id="lab">${labOptions(iv?.specialization || cand?.specialization || '')}</select></label>
             <label>${esc(t('source'))}<select name="source">${enumOptions('cv_source', v.source)}</select></label>
-            <label>${esc(t('source_detail'))}<input name="source_detail" value="${esc(v.source_detail || '')}"></label>
+            ${sourceDetailField('source_detail', v.source, v.source_detail, t('source_detail'))}
             <label id="modeBox">${esc(t('mode'))}<select name="mode">${enumOptions('mode', v.mode)}</select></label>
             <label class="span2">${esc(t('recommended_school'))}<select name="school_id" data-type="int">${options(visibleSchools(), v.school_id, { empty: '' })}</select></label>
           </div>
@@ -128,7 +129,7 @@ export async function render(el, ctx) {
           picked = candidates.find(c => c.id === d.dataset.id); candMode = 'fixed';
           if (picked.job_title_id && !$('[name=job_title_id]').value) { $('[name=job_title_id]').value = picked.job_title_id; drawCrit(); }
           if (picked.specialization && !$('#lab').value) $('#lab').value = picked.specialization;
-          if (picked.cv_source && !$('[name=source]').value) { $('[name=source]').value = picked.cv_source; $('[name=source_detail]').value = picked.cv_source_detail || ''; toggleMode(); }
+          if (picked.cv_source && !$('[name=source]').value) { $('[name=source]').value = picked.cv_source; setSourceDetail(form, 'source_detail', picked.cv_source_detail || ''); toggleMode(); }
           drawCand();
         });
       };
@@ -139,8 +140,10 @@ export async function render(el, ctx) {
       toggleLab();
       wireCandidateFields(cm);
       const src = cm.querySelector('[name=cv_source]');
-      src.onchange = () => { $('[name=source]').value = src.value; toggleMode(); };
-      cm.querySelector('[name=cv_source_detail]').oninput = (e) => { $('[name=source_detail]').value = e.target.value; };
+      src.onchange = () => { $('[name=source]').value = src.value; setSourceDetail(form, 'source_detail', ''); toggleMode(); };
+      const copyDetail = (e) => { if (e.target.name === 'cv_source_detail') setSourceDetail(form, 'source_detail', e.target.value); };
+      cm.querySelector('[data-srcdetail=cv_source_detail]').addEventListener('input', copyDetail);
+      cm.querySelector('[data-srcdetail=cv_source_detail]').addEventListener('change', copyDetail);
     }
   }
 
@@ -291,6 +294,7 @@ export async function render(el, ctx) {
 
   $('[name=job_title_id]').onchange = drawCrit;
   $('[name=source]').onchange = toggleMode;
+  wireSourceDetail($('#det'), 'source', 'source_detail');   // fair dropdown when the source is a job fair
   $('#ov').oninput = () => { overallTouched = true; $('#ovr').value = $('#ov').value || 0; showRating(); };
   $('#ovr').oninput = () => { overallTouched = true; $('#ov').value = $('#ovr').value; showRating(); };
   $('#useComp').onclick = () => { const c = computed(); if (c.score !== null) { $('#ov').value = c.score; $('#ovr').value = c.score; overallTouched = false; showRating(); } };
