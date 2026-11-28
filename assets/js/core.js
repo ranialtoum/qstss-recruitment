@@ -1,5 +1,5 @@
 // Shared state & helpers used by every view
-import { DICT, ENUMS, ratingFor, LABS, SCIENCES, UNIVERSITIES } from './i18n.js';
+import { DICT, ENUMS, ratingFor, LABS, SCIENCES, UNIVERSITIES, FAIRS } from './i18n.js';
 import { db } from './api.js';
 
 export const state = {
@@ -98,6 +98,48 @@ export function panelOf(iv) {
 }
 export const panelText = (rows) => rows.filter(r => r.name).map(r => (r.title ? `${r.name} (${r.title})` : r.name)).join('; ');
 export const panelHtml = (iv) => panelOf(iv).map(p => `<span class="panel-chip"><b>${esc(p.name)}</b>${p.title ? ` <small>${esc(p.title)}</small>` : ''}</span>`).join(' ');
+// ---------- job fairs ----------
+const fold = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0131/g, 'i').toLowerCase();
+// which fair a saved name refers to (also recognises older free-text entries such as "Search Associates Istanbul")
+export function fairOf(text) {
+  const n = fold(text);
+  return n ? FAIRS.find(f => f.match.some(m => n.includes(fold(m)))) || null : null;
+}
+export const fairLabel = (v) => { const f = fairOf(v); return f ? (state.lang === 'ar' ? f.ar : f.en) : (v || ''); };
+// "Fair / agency name": a dropdown of the fairs when the source is a job fair, free text otherwise
+export function sourceDetailField(name, source, value, label, cls = '') {
+  const fair = source === 'job_fair', f = fairOf(value);
+  const custom = fair && value && !f;
+  return `<label class="${cls}" data-srcdetail="${name}">${esc(label)}
+    <select name="${name}" class="${fair ? '' : 'hidden'}" ${fair ? '' : 'disabled'}><option value="">${esc(t('choose_fair'))}</option>
+      ${FAIRS.map(x => `<option value="${esc(x.en)}" ${fair && f === x ? 'selected' : ''}>${esc(state.lang === 'ar' ? x.ar : x.en)}</option>`).join('')}
+      ${custom ? `<option value="${esc(value)}" selected>${esc(value)}</option>` : ''}</select>
+    <input name="${name}" class="${fair ? 'hidden' : ''}" ${fair ? 'disabled' : ''} value="${esc(fair ? '' : (value || ''))}"></label>`;
+}
+// switch between the dropdown and the text box when the source changes
+export function wireSourceDetail(root, srcName, name) {
+  const src = root.querySelector(`[name=${srcName}]`), box = root.querySelector(`[data-srcdetail=${name}]`);
+  if (!src || !box) return;
+  box._sync = () => {
+    const fair = src.value === 'job_fair', sel = box.querySelector('select'), inp = box.querySelector('input');
+    sel.classList.toggle('hidden', !fair); inp.classList.toggle('hidden', fair);
+    sel.disabled = !fair || src.disabled; inp.disabled = fair || src.disabled;
+  };
+  src.addEventListener('change', box._sync);
+  box._sync();
+}
+// set the fair / agency name from code (e.g. copied from the candidate onto the interview)
+export function setSourceDetail(root, name, value) {
+  const box = root.querySelector(`[data-srcdetail=${name}]`);
+  if (!box) return;
+  if (box._sync) box._sync();
+  const sel = box.querySelector('select'), inp = box.querySelector('input');
+  if (!sel.disabled) {
+    const f = fairOf(value);
+    if (value && !f && ![...sel.options].some(o => o.value === value)) sel.insertAdjacentHTML('beforeend', `<option value="${esc(value)}">${esc(value)}</option>`);
+    sel.value = f ? f.en : (value || '');
+  } else inp.value = value || '';
+}
 export const uniLabel = (v) => { const u = UNIVERSITIES.find(x => x[0] === v); return u ? u[state.lang === 'ar' ? 1 : 0] : (v || ''); };
 export function ageOf(d) {
   if (!d) return null;
