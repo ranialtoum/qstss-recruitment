@@ -24,6 +24,14 @@ export const DICT = {
     nav_dashboard: 'Dashboard', nav_structure: 'Vacancies', nav_plan: 'Hiring plan', nav_candidates: 'Candidates',
     nav_interviews: 'Interviews', nav_new_interview: 'New interview', nav_reports: 'Reports', nav_users: 'Users',
     nav_settings: 'Settings',
+    // job fairs
+    nav_fairs: 'Job fairs', fairs_title: 'Job fairs dashboard', fair: 'Fair', choose_fair: 'Choose the fair', all_fairs: 'All fairs',
+    fair_unspecified: 'Fair not specified', f_interviewed: 'Interviewed', f_offered: 'Offers made', f_accepted: 'Accepted the offer',
+    f_completed: 'Completed employment', pct_of_interviewed: 'of interviewed', offer_rate: 'Offer rate', acceptance_rate: 'Offer acceptance rate',
+    completion_rate: 'Completion rate', fair_results: 'Results by fair', fair_chart: 'Fair results compared',
+    offer_rate_hint: 'Offers made ÷ interviewed', acceptance_rate_hint: 'Accepted ÷ offers made', completion_rate_hint: 'Completed ÷ accepted',
+    fairs_hint: 'Interviewed = has an interview or an interview result. Offers made = an offer was sent (pending, accepted or declined). Accepted the offer = offer accepted. Completed employment = appointed (hiring completed). Percentages in the table are of the candidates interviewed at that fair.',
+    fairs_unspecified_hint: 'job-fair candidates have no fair selected. Open each one, click Edit and choose the fair so they count under it.',
 
     // generic fields
     school: 'School', schools: 'Schools', department: 'Department', job_title: 'Job title', specialization: 'Specialisation',
@@ -134,6 +142,14 @@ export const DICT = {
     nav_dashboard: 'لوحة المعلومات', nav_structure: 'الشواغر', nav_plan: 'خطة التعيين', nav_candidates: 'المرشحون',
     nav_interviews: 'المقابلات', nav_new_interview: 'مقابلة جديدة', nav_reports: 'التقارير', nav_users: 'المستخدمون',
     nav_settings: 'الإعدادات',
+    // job fairs
+    nav_fairs: 'معارض التوظيف', fairs_title: 'لوحة معارض التوظيف', fair: 'المعرض', choose_fair: 'اختر المعرض', all_fairs: 'جميع المعارض',
+    fair_unspecified: 'معرض غير محدد', f_interviewed: 'أُجريت لهم مقابلة', f_offered: 'قُدِّم لهم عرض', f_accepted: 'قبلوا العرض',
+    f_completed: 'أكملوا إجراءات التعيين', pct_of_interviewed: 'من المقابَلين', offer_rate: 'نسبة العروض', acceptance_rate: 'نسبة قبول العروض',
+    completion_rate: 'نسبة إكمال التعيين', fair_results: 'النتائج حسب المعرض', fair_chart: 'مقارنة نتائج المعارض',
+    offer_rate_hint: 'العروض ÷ المقابَلون', acceptance_rate_hint: 'المقبولة ÷ العروض', completion_rate_hint: 'المكتمل ÷ المقبولة',
+    fairs_hint: 'أُجريت لهم مقابلة = لديه مقابلة أو نتيجة مقابلة. قُدِّم لهم عرض = أُرسل عرض (قيد الانتظار أو مقبول أو مرفوض). قبلوا العرض = تم قبول العرض. أكملوا إجراءات التعيين = تم التعيين. النسب في الجدول من عدد المقابَلين في المعرض نفسه.',
+    fairs_unspecified_hint: 'مرشحاً من معارض التوظيف لم يُحدَّد لهم المعرض. افتح ملف كل منهم واضغط تعديل واختر المعرض ليُحتسب ضمنه.',
 
     school: 'المدرسة', schools: 'المدارس', department: 'القسم / الإدارة', job_title: 'المسمى الوظيفي', specialization: 'التخصص',
     year: 'العام الدراسي', nationality: 'الجنسية', notes: 'ملاحظات', status: 'الحالة', date: 'التاريخ', role: 'الصلاحية',
@@ -263,6 +279,17 @@ export const LABS = [
 
 // Science specialisations (e.g. for lab technicians)
 export const SCIENCES = [['Chemistry', 'الكيمياء'], ['Physics', 'الفيزياء'], ['Biology', 'الأحياء'], ['General science', 'العلوم العامة']];
+
+// Job fairs: value saved in the database (English name), Arabic name, words that identify it in older free-text entries
+export const FAIRS = [
+  { en: 'Istanbul fair', ar: 'معرض إسطنبول', match: ['istanbul', 'istambul', 'إسطنبول', 'اسطنبول'] },
+  { en: 'Bangkok fair', ar: 'معرض بانكوك', match: ['bangkok', 'بانكوك'] },
+  { en: 'London fair', ar: 'معرض لندن', match: ['london', 'لندن'] },
+  { en: 'Cambridge fair', ar: 'معرض كامبريدج', match: ['cambridge', 'كامبريدج'] },
+  { en: 'Toronto fair', ar: 'معرض تورنتو', match: ['toronto', 'تورنتو', 'تورونتو'] },
+  { en: 'Doha fair', ar: 'معرض الدوحة', match: ['doha', 'الدوحة', 'الدوحه'] },
+  { en: 'Dubai fair', ar: 'معرض دبي', match: ['dubai', 'دبي'] },
+];
 
 // Universities and higher-education institutions in Qatar (value stored = English name)
 export const UNIVERSITIES = [
