@@ -4,8 +4,11 @@ import { state, t, en, esc, num, fmtDate, today, can, schoolName, titleName, dep
   ratingBadge, vacancyBadge, modal, toast, fail, readForm, role, specLabel, isLabTitle, panelHtml, ageOf, uniLabel, fairLabel } from '../core.js';
 import { openCandidateForm } from './candidate_form.js';
 
+// offer package: work nature allowance = 35% of basic, transport QR 1,500, housing by type
+const OFFER = { workRate: 0.35, transport: 1500, housing: { single: 3000, married: 6000, government: 0 } };
+
 const STEPS = [
-  { key: 'offer', label: 'step_offer', field: 'offer_status', date: 'offer_date', perm: 'manage',
+  { key: 'offer', label: 'step_offer', field: 'offer_status', date: 'offer_date', perm: 'offer',
     ready: c => c.interview_result === 'accepted', good: ['accepted'], bad: ['declined'], wait: ['pending'] },
   { key: 'documents', label: 'step_documents', field: 'documents_status', date: 'documents_date', perm: 'onboarding',
     ready: c => c.offer_status === 'accepted', good: ['complete'], bad: [], wait: ['incomplete'] },
@@ -39,13 +42,13 @@ export async function render(el, ctx) {
 
   el.innerHTML = `
     <div class="page-head">
-      <div><a href="#/candidates" class="muted">← ${esc(t('candidates'))}</a>
+      <div><a href="${can('stats') ? '#/candidates' : '#/interviews'}" class="muted">← ${esc(t(can('stats') ? 'candidates' : 'interviews'))}</a>
         <h2 style="margin-top:.3rem">${esc(c.full_name)} <small class="muted">#${c.ref_no}</small></h2>
         <div class="row">${stageBadge(c.stage)} ${ratingBadge(c.last_score, latest?.rating)} ${c.withdrawn ? `<span class="badge tone-grey">${esc(t('withdrawn'))}</span>` : ''}</div></div>
       <div class="row">
         ${canEdit ? `<button class="btn" id="edit">${esc(t('edit'))}</button>` : ''}
         ${can('interview') ? `<a class="btn primary" href="#/interview/new?candidate=${c.id}">＋ ${esc(t('add_interview'))}</a>` : ''}
-        ${can('manage') ? `<button class="btn" id="wd">${esc(c.withdrawn ? t('undo') + ' – ' + t('withdrawn') : t('withdraw'))}</button>` : ''}
+        ${can('offer') ? `<button class="btn" id="wd">${esc(c.withdrawn ? t('undo') + ' – ' + t('withdrawn') : t('withdraw'))}</button>` : ''}
         ${can('admin') ? `<button class="btn danger" id="del">${esc(t('delete'))}</button>` : ''}
         <button class="btn" onclick="window.print()">${esc(t('print'))}</button>
       </div>
@@ -86,6 +89,7 @@ export async function render(el, ctx) {
       </div>
       <div>
         <div class="card"><h3>${esc(t('journey'))}</h3><ol class="steps" id="steps"></ol></div>
+        <div class="card" id="offerCard" hidden></div>
         <div class="card"><h3>${esc(t('timeline'))}</h3>
           <ul class="timeline">${events.map(ev => `<li><time>${new Date(ev.created_at).toLocaleString(state.lang === 'ar' ? 'ar-QA-u-nu-latn' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</time>
             <div><b>${esc(en('event', ev.event))}</b>${ev.event !== 'created' ? `: ${eventVal(ev.event, ev.old_value)} → ${eventVal(ev.event, ev.new_value)}` : ''}
@@ -99,11 +103,61 @@ export async function render(el, ctx) {
     if (!confirm(t('confirm_delete'))) return;
     try { await db.remove('candidates', c.id); location.hash = '#/candidates'; } catch (e) { fail(e); }
   };
-  if (can('manage')) el.querySelector('#wd').onclick = () => {
+  if (can('offer')) el.querySelector('#wd').onclick = () => {
     if (c.withdrawn) return save({ withdrawn: false, withdrawn_reason: null });
     modal({ title: t('withdraw'), body: `<label>${esc(t('withdrawn_reason'))}<input name="withdrawn_reason"></label>`,
       onSave: async (m) => save({ withdrawn: true, ...readForm(m) }) });
   };
+
+  // ---- offer details (shown once the offer is accepted; not to interviewers) ----
+  const oc = el.querySelector('#offerCard');
+  if (c.offer_status === 'accepted' && can('stats')) {
+    const hasCols = 'offer_basic_salary' in c;
+    const canOffer = canStep('offer') && !c.resigned && hasCols;
+    const money = (v) => (v === null || v === undefined || v === '' ? '' : `${num(Number(v))} ${t('qr')}`);
+    const calc = (basic, housing) => {
+      const b = basic === '' || basic === null || basic === undefined ? null : Number(basic);
+      const work = b === null ? null : Math.round(b * OFFER.workRate * 100) / 100;
+      const transport = b === null && !housing ? null : OFFER.transport;
+      const house = housing ? OFFER.housing[housing] : null;
+      const total = b === null ? null : b + work + (transport || 0) + (house || 0);
+      return { work, transport, house, total };
+    };
+    const empty = !c.offer_salary_rank && (c.offer_basic_salary === null || c.offer_basic_salary === undefined) && !c.offer_housing_type;
+    const k = calc(c.offer_basic_salary, c.offer_housing_type);
+    const housingText = c.offer_housing_type ? en('housing_type', c.offer_housing_type).split(' – ')[0].split(' (')[0] : '';   // short: Single / Married / Governmental housing
+    const defHousing = c.offer_housing_type || (c.marital_status === 'married' ? 'married' : '');
+    oc.hidden = false;
+    oc.innerHTML = `<div class="row-between"><h3 style="margin:0">${esc(t('offer_details'))}</h3>
+        ${canOffer && !empty ? `<button class="btn small" id="ofEdit">${esc(t('edit'))}</button>` : ''}</div>
+      ${!hasCols ? (can('admin') ? `<div class="notice" style="margin-top:.6rem">${esc(t('offer_db_update'))}</div>` : '') : `
+      <div class="facts" style="margin-top:.6rem">
+        ${fact(t('salary_rank'), c.offer_salary_rank)}${fact(t('basic_salary'), money(c.offer_basic_salary))}
+        ${fact(t('work_allowance'), money(c.offer_work_allowance ?? k.work))}${fact(t('transport_allowance'), money(c.offer_transport_allowance ?? k.transport))}
+        ${fact(t('housing'), housingText)}${fact(t('housing_allowance'), money(c.offer_housing_allowance ?? k.house))}
+        ${fact(t('total_package'), k.total === null ? '' : `<span class="badge tone-blue">${esc(money(k.total))}</span>`, true)}
+      </div>
+      ${canOffer ? `<div class="step-form ${empty ? 'open' : ''}" id="ofForm" style="margin-top:.75rem">
+        <p class="muted" style="margin:0;font-size:.85rem;flex-basis:100%">${esc(t('offer_details_hint'))}</p>
+        <label>${esc(t('salary_rank'))}<input name="offer_salary_rank" value="${esc(c.offer_salary_rank || '')}"></label>
+        <label>${esc(t('basic_salary'))} (${esc(t('qr'))})<input type="number" min="0" step="1" name="offer_basic_salary" data-type="num" value="${c.offer_basic_salary ?? ''}"></label>
+        <label>${esc(t('housing'))}<select name="offer_housing_type"><option value="">${esc(t('not_set'))}</option>
+          ${Object.keys(OFFER.housing).map(h => `<option value="${h}" ${defHousing === h ? 'selected' : ''}>${esc(en('housing_type', h))}</option>`).join('')}</select></label>
+        <div class="muted" id="ofCalc" style="font-size:.85rem;flex-basis:100%"></div>
+        <button class="btn primary small" id="ofSave">${esc(t('save'))}</button></div>` : ''}`}`;
+    if (canOffer) {
+      const f = oc.querySelector('#ofForm');
+      const preview = () => {
+        const v = calc(f.querySelector('[name=offer_basic_salary]').value, f.querySelector('[name=offer_housing_type]').value);
+        f.querySelector('#ofCalc').innerHTML = [[t('work_allowance'), v.work], [t('transport_allowance'), v.transport], [t('housing_allowance'), v.house], [t('total_package'), v.total]]
+          .map(([l, x]) => `${esc(l)}: <b>${x === null ? '—' : esc(money(x))}</b>`).join(' · ') + ` <small>(${esc(t('auto_calc'))})</small>`;
+      };
+      f.querySelectorAll('input,select').forEach(i => i.addEventListener('input', preview));
+      preview();
+      const ed = oc.querySelector('#ofEdit'); if (ed) ed.onclick = () => f.classList.toggle('open');
+      oc.querySelector('#ofSave').onclick = () => save(readForm(f));
+    }
+  }
 
   async function save(patch) {
     try { await db.update('candidates', c.id, patch); toast(t('saved')); reload(); } catch (e) { fail(e); }
