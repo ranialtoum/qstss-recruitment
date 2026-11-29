@@ -32,6 +32,11 @@ export const DICT = {
     offer_rate_hint: 'Offers made ÷ interviewed', acceptance_rate_hint: 'Accepted ÷ offers made', completion_rate_hint: 'Completed ÷ accepted',
     fairs_hint: 'Interviewed = has an interview or an interview result. Offers made = an offer was sent (pending, accepted or declined). Accepted the offer = offer accepted. Completed employment = appointed (hiring completed). Percentages in the table are of the candidates interviewed at that fair.',
     fairs_unspecified_hint: 'job-fair candidates have no fair selected. Open each one, click Edit and choose the fair so they count under it.',
+    // offer details
+    offer_details: 'Offer details', salary_rank: 'Salary rank', basic_salary: 'Basic salary', work_allowance: 'Work nature allowance (35%)',
+    transport_allowance: 'Transportation allowance', housing: 'Housing', housing_allowance: 'Housing allowance', total_package: 'Total monthly salary',
+    qr: 'QR', auto_calc: 'calculated automatically', offer_details_hint: 'Enter the salary rank, basic salary and housing. The allowances are calculated automatically.',
+    offer_db_update: 'To record offer details, run database update 11 (supabase/11_offer_details_and_roles.sql) in Supabase → SQL Editor.',
 
     // generic fields
     school: 'School', schools: 'Schools', department: 'Department', job_title: 'Job title', specialization: 'Specialisation',
@@ -109,7 +114,7 @@ export const DICT = {
     // users
     users_title: 'Users & permissions', pending_requests: 'Pending requests', approve: 'Approve', reject: 'Reject',
     disable: 'Disable', enable: 'Enable', requested: 'Requested', registered: 'Registered', you: 'You',
-    role_help: 'Admin: everything, incl. vacancies & hiring plan · HR: candidates, interviews, pipeline · Interviewer: record interviews · Principal: own school only, onboarding steps · Viewer: read-only',
+    role_help: 'Admin: everything · HR: all candidates, statistics and reports; records the offer, the offer details and every step after it · Interviewer: vacancies, and only their own interviews and candidates · Principal: own school only, onboarding steps · Viewer: read-only',
     school_required: 'Principals need a school',
 
     // settings
@@ -150,6 +155,11 @@ export const DICT = {
     offer_rate_hint: 'العروض ÷ المقابَلون', acceptance_rate_hint: 'المقبولة ÷ العروض', completion_rate_hint: 'المكتمل ÷ المقبولة',
     fairs_hint: 'أُجريت لهم مقابلة = لديه مقابلة أو نتيجة مقابلة. قُدِّم لهم عرض = أُرسل عرض (قيد الانتظار أو مقبول أو مرفوض). قبلوا العرض = تم قبول العرض. أكملوا إجراءات التعيين = تم التعيين. النسب في الجدول من عدد المقابَلين في المعرض نفسه.',
     fairs_unspecified_hint: 'مرشحاً من معارض التوظيف لم يُحدَّد لهم المعرض. افتح ملف كل منهم واضغط تعديل واختر المعرض ليُحتسب ضمنه.',
+    // offer details
+    offer_details: 'تفاصيل العرض', salary_rank: 'شريحة الراتب', basic_salary: 'الراتب الأساسي', work_allowance: 'علاوة طبيعة العمل (35%)',
+    transport_allowance: 'بدل المواصلات', housing: 'السكن', housing_allowance: 'بدل السكن', total_package: 'إجمالي الراتب الشهري',
+    qr: 'ر.ق', auto_calc: 'تُحسب تلقائياً', offer_details_hint: 'أدخل شريحة الراتب والراتب الأساسي ونوع السكن، وتُحسب العلاوات تلقائياً.',
+    offer_db_update: 'لتسجيل تفاصيل العرض، شغّل تحديث قاعدة البيانات رقم 11 (supabase/11_offer_details_and_roles.sql) من Supabase ← SQL Editor.',
 
     school: 'المدرسة', schools: 'المدارس', department: 'القسم / الإدارة', job_title: 'المسمى الوظيفي', specialization: 'التخصص',
     year: 'العام الدراسي', nationality: 'الجنسية', notes: 'ملاحظات', status: 'الحالة', date: 'التاريخ', role: 'الصلاحية',
@@ -219,7 +229,7 @@ export const DICT = {
 
     users_title: 'المستخدمون والصلاحيات', pending_requests: 'طلبات بانتظار الاعتماد', approve: 'اعتماد', reject: 'رفض',
     disable: 'إيقاف', enable: 'تفعيل', requested: 'المطلوب', registered: 'تاريخ التسجيل', you: 'أنت',
-    role_help: 'مسؤول: كل شيء بما فيه الشواغر وخطة التعيين · موارد بشرية: المرشحون والمقابلات والمسار · مُقابِل: تسجيل المقابلات · مدير مدرسة: مدرسته فقط ومراحل المباشرة · مُطّلع: قراءة فقط',
+    role_help: 'مسؤول: كل شيء · موارد بشرية: جميع المرشحين والإحصاءات والتقارير، وتسجيل العرض وتفاصيله وكل المراحل بعده · مُقابِل: الشواغر، ومقابلاته ومرشحوه فقط · مدير مدرسة: مدرسته فقط ومراحل المباشرة · مُطّلع: قراءة فقط',
     school_required: 'يجب تحديد مدرسة لمدير المدرسة',
 
     settings_years: 'الأعوام الدراسية', settings_rubrics: 'بنود تقييم المقابلات', settings_titles: 'المسميات الوظيفية',
@@ -251,6 +261,7 @@ export const ENUMS = {
   mode: { in_person: ['In person', 'حضورية'], remote: ['Remote', 'عن بُعد'] },
   visa_status: { new_visa: ['Needs a new visa', 'يحتاج تأشيرة جديدة'], residency_transfer: ['Residency transfer', 'نقل إقامة'], family_residency: ['Has family residency', 'لديه إقامة عائلية'], not_required: ['Not required (Qatari / other)', 'لا يحتاج (قطري / أخرى)'] },
   marital_status: { single: ['Single', 'أعزب / عزباء'], married: ['Married', 'متزوج / متزوجة'], divorced: ['Divorced', 'مطلق / مطلقة'], widowed: ['Widowed', 'أرمل / أرملة'] },
+  housing_type: { single: ['Single – housing allowance QR 3,000', 'أعزب – بدل سكن 3,000 ر.ق'], married: ['Married – housing allowance QR 6,000', 'متزوج – بدل سكن 6,000 ر.ق'], government: ['Governmental housing (instead of the allowance)', 'سكن حكومي (بدلاً من البدل)'] },
   gender: { male: ['Male', 'ذكر'], female: ['Female', 'أنثى'] },
   inside_qatar: { true: ['Inside Qatar', 'داخل قطر'], false: ['Outside Qatar', 'خارج قطر'] },
   yes_no: { true: ['Yes', 'نعم'], false: ['No', 'لا'] },
