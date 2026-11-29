@@ -36,9 +36,11 @@ export function can(what) {
   const r = role();
   return {
     admin: r === 'admin',
-    manage: ['admin', 'hr'].includes(r),
-    interview: ['admin', 'hr', 'interviewer'].includes(r),
-    onboarding: ['admin', 'hr', 'principal'].includes(r),
+    manage: r === 'admin',                                       // change any candidate or interview
+    offer: ['admin', 'hr'].includes(r),                          // the offer, offer details and withdrawal
+    interview: ['admin', 'interviewer'].includes(r),             // record interviews / add candidates
+    onboarding: ['admin', 'hr', 'principal'].includes(r),        // documents → confirmation steps
+    stats: ['admin', 'hr', 'principal', 'viewer'].includes(r),   // candidates list, dashboard, reports
     read: r !== 'none',
   }[what];
 }
@@ -291,7 +293,11 @@ export function candidateRow(c) {
     [t('marital_status')]: en('marital_status', c.marital_status), [t('sons')]: c.sons, [t('daughters')]: c.daughters,
     [t('total_children')]: c.total_children, [t('qualification')]: c.qualification || '', [t('years_experience')]: c.years_experience ?? '',
     [t('result')]: en('result', c.interview_result), [t('last_score')]: c.last_score ?? '', [t('rating')]: en('rating', ratingFor(c.last_score)),
-    [t('stage')]: en('stage', c.stage), [t('notes')]: c.notes || '',
+    [t('stage')]: en('stage', c.stage),
+    ...('offer_basic_salary' in c ? { [t('salary_rank')]: c.offer_salary_rank || '', [t('basic_salary')]: c.offer_basic_salary ?? '',
+      [t('work_allowance')]: c.offer_work_allowance ?? '', [t('transport_allowance')]: c.offer_transport_allowance ?? '',
+      [t('housing')]: en('housing_type', c.offer_housing_type), [t('housing_allowance')]: c.offer_housing_allowance ?? '' } : {}),
+    [t('notes')]: c.notes || '',
   };
 }
 
