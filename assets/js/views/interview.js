@@ -20,7 +20,9 @@ export async function render(el, ctx) {
   } else if (ctx.params.candidate) {
     cand = await db.get('candidates', ctx.params.candidate);
   }
-  const candidates = isNew && !cand ? await db.list('candidates', { select: 'id,ref_no,full_name,email,phone,nationality,job_title_id,specialization,cv_source,cv_source_detail,school_id,created_by' }) : [];
+  // search list for "existing candidate": every candidate (names and contacts only), also for interviewers
+  const pickCols = 'id,ref_no,full_name,email,phone,nationality,job_title_id,specialization,cv_source,cv_source_detail,school_id,created_by';
+  const candidates = isNew && !cand ? await db.list('candidate_picker', { select: pickCols }).catch(() => db.list('candidates', { select: pickCols })) : [];
   if (!ctx.seq()) return;
 
   const editable = isNew || can('manage') || (role() === 'interviewer' && iv.created_by === state.profile.id);
