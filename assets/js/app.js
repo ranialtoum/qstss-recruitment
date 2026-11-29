@@ -3,15 +3,15 @@ import { configured, auth, db } from './api.js';
 import { state, t, en, esc, setLang, can, loadRef, toast, fail, readForm, validate, options, role } from './core.js';
 
 const ROUTES = {
-  dashboard:  { mod: './views/dashboard.js',  nav: 'nav_dashboard',  icon: '◧', perm: 'read' },
+  dashboard:  { mod: './views/dashboard.js',  nav: 'nav_dashboard',  icon: '◧', perm: 'stats' },
   structure:  { mod: './views/structure.js',  nav: 'nav_structure',  icon: '▦', perm: 'read' },
-  plan:       { mod: './views/plan.js',       nav: 'nav_plan',       icon: '▤', perm: 'read' },
-  candidates: { mod: './views/candidates.js', nav: 'nav_candidates', icon: '☰', perm: 'read' },
+  plan:       { mod: './views/plan.js',       nav: 'nav_plan',       icon: '▤', perm: 'stats' },
+  candidates: { mod: './views/candidates.js', nav: 'nav_candidates', icon: '☰', perm: 'stats' },
   candidate:  { mod: './views/candidate.js',  perm: 'read' },
   interviews: { mod: './views/interviews.js', nav: 'nav_interviews', icon: '✎', perm: 'read' },
   interview:  { mod: './views/interview.js',  perm: 'read' },
-  fairs:      { mod: './views/fairs.js',      nav: 'nav_fairs',      icon: '⚑', perm: 'read' },
-  reports:    { mod: './views/reports.js',    nav: 'nav_reports',    icon: '▥', perm: 'read' },
+  fairs:      { mod: './views/fairs.js',      nav: 'nav_fairs',      icon: '⚑', perm: 'stats' },
+  reports:    { mod: './views/reports.js',    nav: 'nav_reports',    icon: '▥', perm: 'stats' },
   users:      { mod: './views/users.js',      nav: 'nav_users',      icon: '⚇', perm: 'admin' },
   settings:   { mod: './views/settings.js',   nav: 'nav_settings',   icon: '⚙', perm: 'admin' },
 };
@@ -157,8 +157,9 @@ async function route() {
   const view = document.getElementById('view');
   if (!view) return;
   const { name, id, params } = parseHash();
-  const r = ROUTES[name] && can(ROUTES[name].perm) ? ROUTES[name] : ROUTES.dashboard;
-  const key = ROUTES[name] ? name : 'dashboard';
+  const home = can('stats') ? 'dashboard' : 'structure';   // interviewers start on Vacancies
+  const key = ROUTES[name] && can(ROUTES[name].perm) ? name : home;
+  const r = ROUTES[key];
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active',
     a.dataset.route === key || (key === 'candidate' && a.dataset.route === 'candidates') || (key === 'interview' && a.dataset.route === 'interviews')));
   document.getElementById('nav').classList.remove('open');
