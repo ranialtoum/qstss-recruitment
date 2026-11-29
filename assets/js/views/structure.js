@@ -15,7 +15,8 @@ export async function render(el, ctx) {
     db.list('v_position_status', { eq: { school_id: locked || undefined } }),
     db.list('v_plan_status', { eq: { school_id: locked || undefined } }),
     can('admin') ? db.list('school_positions') : Promise.resolve([]),
-    labTitleIds.length ? db.list('candidates', { select: 'school_id,job_title_id,specialization,stage', in: { job_title_id: labTitleIds } }) : Promise.resolve([]),
+    labTitleIds.length ? db.list('v_lab_candidates', { select: 'school_id,job_title_id,specialization,stage', in: { job_title_id: labTitleIds } })
+      .catch(() => db.list('candidates', { select: 'school_id,job_title_id,specialization,stage', in: { job_title_id: labTitleIds } })) : Promise.resolve([]),
   ]);
   // lab rows for one school × per-lab title
   const breakdown = (sid, tid) => labRows(sid, pos.find(r => r.school_id === sid && r.job_title_id === tid),
